@@ -1,0 +1,16 @@
+version: '3.8'
+
+services:
+  # API FastAPI com SQLite
+  api:
+    build: .
+    container_name: security_logs_api
+    ports:
+      - "8000:8000"
+    environment:
+      DATABASE_URL: sqlite:///./security_logs.db
+      DEBUG: "True"
+    volumes:
+      - ./app:/app/app
+      - ./security_logs.db:/app/security_logs.db
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload

@@ -1,0 +1,36 @@
+# Python
+__pycache__/
+*.py[cod]
+*.so
+*.egg-info/
+.pytest_cache/
+
+# Ambientes virtuais
+venv/
+env/
+.venv/
+
+# Variáveis de ambiente
+.env
+
+# IDEs
+.vscode/
+.idea/
+*.swp
+
+# Database SQLite
+# security_logs.db  # Descomente para não versionar o banco
+*.db-journal
+
+# Logs
+logs/*.log
+
+# Docker
+docker-compose.override.yml
+
+# OS
+.DS_Store
+
+# Roteiros de estudo (privados)
+security-log-analyzer.txt
+DevSecOps.txt
