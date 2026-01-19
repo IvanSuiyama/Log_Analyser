@@ -19,11 +19,20 @@ env/
 *.swp
 
 # Database SQLite
-# security_logs.db  # Descomente para não versionar o banco
+security_logs.db
 *.db-journal
 
 # Logs
 logs/*.log
+logs.txt
+
+# Arquivos de instrução e exemplos (não versionar)
+como_rodar.txt
+roteiro_melhorias.txt
+
+# Outros arquivos temporários
+*.tmp
+*.bak
 
 # Docker
 docker-compose.override.yml
@@ -31,6 +40,3 @@ docker-compose.override.yml
 # OS
 .DS_Store
 
-# Roteiros de estudo (privados)
-security-log-analyzer.txt
-DevSecOps.txt

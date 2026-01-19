@@ -1,6 +1,25 @@
 # Security Log Analyzer API 🔒
 
-API desenvolvida em **FastAPI** para análise automatizada de logs de autenticação. Detecta ameaças de segurança através de padrões regex e armazena alertas em PostgreSQL.
+![Version](https://img.shields.io/badge/version-1.0-blue.svg)
+![Python](https://img.shields.io/badge/python-3.10+-green.svg)
+![FastAPI](https://img.shields.io/badge/FastAPI-0.109.0-009688.svg)
+![License](https://img.shields.io/badge/license-MIT-blue.svg)
+![Tests](https://img.shields.io/badge/tests-27%2F32%20passing-yellow.svg)
+
+> **API de análise automatizada de logs de autenticação** desenvolvida em FastAPI para detecção de ameaças de segurança em tempo real através de padrões regex avançados.
+
+---
+
+## 🟢 Status do Projeto
+
+| | |
+|---|---|
+| **Versão Atual** | v1.0 |
+| **Status** | 🟢 Em desenvolvimento ativo |
+| **Última atualização** | 19/01/2026 |
+| **Próxima release** | v1.1 - Relatórios Automatizados + Deploy |
+| **Cobertura de Testes** | 84.4% (27/32 testes passando) |
+| **Tecnologia Principal** | FastAPI + SQLite + Docker |
 
 ## 📋 O que essa API faz?
 
@@ -76,45 +95,99 @@ Armazena os alertas de segurança detectados.
 
 ## 🚀 Como Usar
 
-### Opção 1: Com Docker (Recomendado)
+### 📦 1. Clone o Repositório
 
 ```bash
-# 1. Clone o repositório
-git clone https://github.com/IvanSuiyama/security-log-analyzer
-cd Security_Log_Analyser
-
-# 2. Copie o arquivo de ambiente
-cp .env.example .env
-
-# 3. Suba o container da API
-docker-compose up -d
-
-# 4. Acesse a API
-# Navegador: http://localhost:8000
-# Documentação: http://localhost:8000/docs
+git clone https://github.com/IvanSuiyama/security-log-analyser.git
+cd security-log-analyser
 ```
 
-### Opção 2: Sem Docker (Local)
+---
+
+### 🐳 Opção A: Com Docker (Recomendado)
+
+**Pré-requisitos:**
+- Docker instalado
+- Docker Compose instalado
 
 ```bash
-# 1. Crie um ambiente virtual Python
-python -m venv venv
-source venv/bin/activate  # Linux/Mac
-# ou
-venv\Scripts\activate  # Windows
+# 1. Subir a aplicação
+docker-compose up -d --build
 
-# 2. Instale as dependências
+# 2. Verificar se está rodando
+docker-compose ps
+
+# 3. Ver logs (opcional)
+docker logs security_logs_api
+
+# 4. Acessar a API
+# Interface: http://localhost:8000
+# Documentação Interativa: http://localhost:8000/docs
+# ReDoc: http://localhost:8000/redoc
+
+# 5. Parar a aplicação
+docker-compose down
+```
+
+**✅ Vantagens do Docker:**
+- Ambiente isolado e consistente
+- Não precisa instalar Python manualmente
+- Fácil de compartilhar e deployar
+- Banco de dados SQLite criado automaticamente
+
+---
+
+### 💻 Opção B: Sem Docker (Desenvolvimento Local)
+
+**Pré-requisitos:**
+- Python 3.10+ instalado
+- pip (gerenciador de pacotes Python)
+
+```bash
+# 1. Criar ambiente virtual
+python3 -m venv venv
+
+# 2. Ativar ambiente virtual
+source venv/bin/activate  # Linux/Mac
+# OU
+venv\Scripts\activate     # Windows
+
+# 3. Instalar dependências
 pip install -r requirements.txt
 
-# 3. Configure o .env (opcional, já tem valor padrão)
+# 4. Configurar variáveis de ambiente
 cp .env.example .env
+# Edite o .env se necessário, mas já funciona com valores padrão
 
-# 4. Execute a API
-uvicorn app.main:app --reload
+# 5. Iniciar servidor de desenvolvimento
+uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
 
-# 5. Acesse: http://localhost:8000
-# O arquivo security_logs.db será criado automaticamente
+# 6. Acessar a API
+# Interface: http://localhost:8000
+# Documentação Interativa: http://localhost:8000/docs
+# ReDoc: http://localhost:8000/redoc
 ```
+
+**🔧 Comandos úteis:**
+```bash
+# Desativar ambiente virtual
+deactivate
+
+# Reinstalar dependências (se houver problemas)
+pip install --upgrade -r requirements.txt
+
+# Verificar versão do Python
+python --version  # Deve ser 3.10+
+
+# Listar pacotes instalados
+pip list
+```
+
+**✅ Vantagens do desenvolvimento local:**
+- Hot reload (alterações refletem instantaneamente)
+- Mais fácil para debugging
+- Acesso direto ao banco SQLite (security_logs.db)
+- Ideal para desenvolvimento e testes
 
 ## 📡 Endpoints da API
 
@@ -225,239 +298,443 @@ Detecta: `sudo: user NOT in sudoers`
 pip install -r requirements.txt
 
 # Rodar todos os testes
-pytest
+pytest tests/ -v
+```
 
+**📊 Resultado Esperado:**
+```
+✅ 27 testes passaram (84.4%)
+❌ 5 testes falharam (melhorias planejadas)
+
+PASSED:
+- Detecção de força bruta (3 variações)
+- Detecção de usuários inválidos (3 variações)
+- Detecção de sudo abuse (1 variação)
+- Extração de IPs dos logs
+- Todos os 16 testes de endpoints da API
+- Validação de responses e schemas
+- Tratamento de erros
+
+FAILED (melhorias planejadas):
+- test_detect_not_in_sudoers (regex precisa ajuste)
+- test_detect_incorrect_password (regex precisa ajuste)
+- test_analyze_multiple_logs (contagem de linhas)
+- test_extract_username_from_line (extração de username)
+- test_analyze_multiple_threats (detecção de sudo abuse)
+```
+
+```bash
 # Rodar com cobertura
-pytest --cov=app --cov-report=html
+pytest tests/ -v --cov=app --cov-report=html
 
 # Rodar testes específicos
-pytest tests/test_analyzer.py
+pytest tests/test_analyzer.py -v
 pytest tests/test_api.py -v
 ```
 
-### Teste 1: Enviar log de força bruta
+### 📡 Exemplos de Requisições (Copie e Cole!)
+
+#### Teste 1: Analisar logs com múltiplas ameaças
 ```bash
 curl -X POST http://localhost:8000/analyze \
   -H "Content-Type: application/json" \
-  -d '{
-    "content": "Failed password for admin from 192.168.1.100 port 22"
-  }'
+  -d '{"content": "Jan 19 10:15:23 server sshd[1234]: Failed password for root from 192.168.1.100 port 22\nJan 19 10:15:25 server sshd[1235]: Failed password for root from 192.168.1.100 port 22\nJan 19 10:16:01 server sshd[1237]: Invalid user hacker from 10.0.0.5 port 2222\nJan 19 10:17:45 server sudo: user NOT in sudoers ; user=guest ; TTY=pts/0"}' | jq .
 ```
 
-### Teste 2: Ver alertas
+#### Teste 2: Analisar logs reais do sistema
 ```bash
-curl http://localhost:8000/alerts
+# Copiar logs do sistema
+sudo tail -100 /var/log/auth.log > /tmp/real_auth_logs.txt
+
+# Converter para JSON
+cat /tmp/real_auth_logs.txt | python3 -c "import sys, json; print(json.dumps({'content': sys.stdin.read()}))" > /tmp/real_logs.json
+
+# Analisar
+curl -X POST http://localhost:8000/analyze \
+  -H "Content-Type: application/json" \
+  -d @/tmp/real_logs.json | jq '{total_lines, alerts_found, brute_force_count, invalid_user_count, sudo_abuse_count}'
 ```
 
-### Teste 3: Ver estatísticas
+#### Teste 3: Listar alertas
 ```bash
-curl http://localhost:8000/stats
+# Todos os alertas
+curl -s http://localhost:8000/alerts | jq .
+
+# Apenas resumo
+curl -s http://localhost:8000/alerts | jq '.[] | {id, alert_type, severity, ip_address, username}'
+
+# Contar total
+curl -s http://localhost:8000/alerts | jq 'length'
 ```
 
-## 🚧 Roadmap & Melhorias Futuras
+#### Teste 4: Filtrar por tipo
+```bash
+# Apenas força bruta
+curl -s http://localhost:8000/alerts/brute_force | jq .
 
-### 🚀 Deploy em Produção (Planejado - v1.1)
+# Apenas usuários inválidos
+curl -s http://localhost:8000/alerts/invalid_user | jq .
 
-**Status:** 🔴 Não implementado ainda - Planejado para próximas sprints
+# Apenas abuso de sudo
+curl -s http://localhost:8000/alerts/sudo_abuse | jq .
+```
 
-Quando o deploy for implementado, as opções planejadas são:
-- **Railway** (gratuito, suporta Docker + SQLite) ⭐ Mais indicado
-- **Render** (gratuito, suporta Docker)
-- **Fly.io** (gratuito, excelente para FastAPI)
+#### Teste 5: Estatísticas avançadas
+```bash
+# Contar por tipo
+curl -s http://localhost:8000/alerts | jq 'group_by(.alert_type) | map({alert_type: .[0].alert_type, count: length})'
 
-> 💡 **Roadmap:** Deploy em produção está previsto para a **Semana 3** do plano de estudos (21-27 Jan 2026), junto com a fase de networking e portfólio profissional.
+# Top 5 IPs atacantes
+curl -s http://localhost:8000/alerts | jq '[.[] | select(.ip_address != null)] | group_by(.ip_address) | map({ip: .[0].ip_address, count: length}) | sort_by(.count) | reverse | .[0:5]'
+
+# Alertas críticos
+curl -s http://localhost:8000/alerts | jq '.[] | select(.severity == "critical")'
+```
+
+### 🎯 Teste Completo (Do Início ao Fim)
+
+```bash
+# 1. Iniciar API
+docker-compose up -d --build
+
+# 2. Aguardar inicialização
+sleep 3
+
+# 3. Testar se está funcionando
+curl -s http://localhost:8000/ | jq .
+
+# 4. Criar logs de teste
+cat > /tmp/test_logs.json << 'EOF'
+{
+  "content": "Failed password for root from 192.168.1.100 port 22\nInvalid user hacker from 10.0.0.5 port 2222"
+}
+EOF
+
+# 5. Analisar logs
+curl -X POST http://localhost:8000/analyze \
+  -H "Content-Type: application/json" \
+  -d @/tmp/test_logs.json | jq .
+
+# 6. Ver alertas salvos
+curl -s http://localhost:8000/alerts | jq .
+
+# 7. Rodar testes automatizados
+pytest tests/ -v
+
+# 8. Parar API
+docker-compose down
+```
+
+## ✅ Funcionalidades Implementadas
+
+- [x] API REST com FastAPI
+- [x] Detecção de 3 tipos de ameaças (força bruta, usuário inválido, sudo abuse)
+- [x] Análise de logs com Regex avançado
+- [x] Banco de dados SQLite com 2 tabelas (logs e alerts)
+- [x] Endpoints completos (POST /analyze, GET /alerts, filtros por tipo)
+- [x] Docker + docker-compose funcionais
+- [x] Testes automatizados com pytest (84.4% de aprovação)
+- [x] Documentação interativa (Swagger UI e ReDoc)
+- [x] Validação de dados com Pydantic
+- [x] Sistema de severidade (low, medium, high, critical)
 
 ---
 
-### 🔄 Em Desenvolvimento
+## 🚧 Roadmap - Evolução do Projeto
 
-**v1.1 - Autenticação & Segurança**
-- [ ] Autenticação JWT para proteger endpoints
-- [ ] Rate limiting por IP e por usuário
-- [ ] API Keys para integração com outros sistemas
-- [ ] HTTPS obrigatório em produção
+### 📊 1. Sistema de Relatórios Automatizados
+**Prioridade:** Alta | **Impacto:** Compliance & Auditoria
 
-**v1.2 - Análise Avançada**
-- [ ] Detecção de SQL Injection em logs
-- [ ] Detecção de XSS (Cross-Site Scripting)
-- [ ] Path Traversal (ataques com ../)
-- [ ] Port scanning detection
-- [ ] Correlação de eventos (múltiplos IPs atacando)
+Implementar geração automática de relatórios executivos em PDF/HTML após cada análise de logs.
 
-**v1.3 - Inteligência & Automação**
-- [ ] Machine Learning para detectar anomalias
-- [ ] Score de risco por IP (0-100)
-- [ ] Blacklist automática de IPs suspeitos
-- [ ] Integração com VirusTotal API
-- [ ] Geolocalização de IPs atacantes
+**Por que é importante:**
+- 📋 **Compliance:** Atende requisitos de ISO 27001, NIST e LGPD para documentação de incidentes
+- 📈 **Business Intelligence:** Permite análise de tendências e padrões de ataque ao longo do tempo
+- 🎯 **Tomada de Decisão:** Fornece insights visuais para gestores e equipe de segurança
+- 📤 **Automação:** Elimina trabalho manual de consolidação de dados
 
-### 🎨 Interface & Visualização
+**Entregas:**
+- Gráficos de evolução temporal (Chart.js)
+- Top 10 IPs/usuários atacantes
+- Timeline de eventos críticos
+- Exportação em múltiplos formatos (PDF, CSV, JSON)
 
-**Dashboard Web**
-- [ ] Frontend React com gráficos em tempo real
-- [ ] Mapa mundial de ataques (Chart.js + Leaflet)
-- [ ] Timeline de eventos
-- [ ] Filtros avançados (data, IP, tipo, severidade)
-- [ ] Export de relatórios (PDF, CSV, JSON)
+---
 
-**Notificações**
-- [ ] Alertas por Email (SMTP)
-- [ ] Integração com Slack
-- [ ] Webhooks para Discord/Telegram
-- [ ] PagerDuty para alertas críticos
+### 🚀 2. Deploy em Produção (Cloud)
+**Prioridade:** Alta | **Impacto:** Portfólio & Escalabilidade
 
-### 🔧 DevOps & Infraestrutura
+Publicar aplicação em plataforma cloud com CI/CD completo.
 
-**CI/CD**
-- [ ] GitHub Actions para testes automatizados
-- [ ] Deploy automático em Railway/Render
-- [ ] Docker multi-stage builds (otimização)
-- [ ] Kubernetes manifests (para escala)
+**Por que é importante:**
+- 🌐 **Disponibilidade:** API acessível 24/7 para demonstrações e portfolio
+- 🔄 **CI/CD:** Pipeline automatizado aumenta confiabilidade e velocidade de entrega
+- 📊 **Monitoramento:** Logs e métricas em produção real
+- 💼 **Profissionalismo:** URL pública demonstra experiência com DevOps moderno
 
-**Observabilidade**
-- [ ] Prometheus metrics (/metrics endpoint)
-- [ ] Grafana dashboards
-- [ ] Distributed tracing (Jaeger)
-- [ ] Structured logging (JSON format)
-- [ ] Health checks avançados
+**Plataformas candidatas:**
+- Railway (Docker + PostgreSQL gratuito)
+- Render (SSL automático, fácil setup)
+- Fly.io (global edge deployment)
 
-### 🗄️ Banco de Dados & Performance
+---
 
-- Deploy em Produção (Prioridade Alta - v1.1)**
-- [ ] Deploy em Railway/Render/Fly.io ⭐ **Semana 3 do Roadmap**
-- [ ] Configurar variáveis de ambiente em produção
-- [ ] Monitoramento básico (uptime, logs)
-- [ ] URL pública para portfólio/networking
+### ⚛️ 3. Dashboard Web React
+**Prioridade:** Média | **Impacto:** UX & Visualização
 
-**[ ] Migração para PostgreSQL (produção)
-- [ ] Índices otimizados para queries rápidas
-- [ ] Particionamento de tabelas (por data)
-- [ ] Backup automatizado diário
-- [ ] Cache com Redis (IPs conhecidos)
+Interface web moderna para visualização e gerenciamento de alertas de segurança.
 
-### 🔌 Integrações
+**Por que é importante:**
+- 👁️ **Usabilidade:** Interface amigável reduz curva de aprendizado
+- 📊 **Visualização:** Dashboards interativos facilitam identificação de padrões
+- 🗺️ **Geolocalização:** Mapa mundial mostra origem geográfica dos ataques
+- 💾 **Export:** Facilita compartilhamento de dados com stakeholders
 
-**SIEM & Security Tools**
-- [ ] Integração com Splunk
-- [ ] Integração com ELK Stack (Elasticsearch)
-- [ ] Suporte a Syslog (receber logs direto)
-- [ ] STIX/TAXII (threat intelligence)
-- [ ] MISP (threat sharing)
+**Features principais:**
+- Dashboard com métricas em tempo real
+- Tabelas filtráveis e ordenáveis
+- Mapa de ataques por geolocalização de IP
+- Sistema de notificações in-app
+- Dark mode / Light mode
 
-**Cloud Providers**
-- [ ] AWS CloudWatch Logs integration
-- [ ] Azure Monitor integration
-- [ ] GCP Cloud Logging
+---
 
-### 📊 Análises & Relatórios
+### 🔐 4. Autenticação JWT & RBAC
+**Prioridade:** Alta | **Impacto:** Segurança & Multi-tenancy
 
-- [ ] Relatório diário automatizado
-- [ ] Top 10 IPs atacantes
-- [ ] Análise de tendências (semanal/mensal)
-- [ ] Compliance reports (ISO 27001, NIST)
-- [ ] Executive summary (para gestão)
+Sistema completo de autenticação e autorização baseado em roles.
 
-### 🧪 Qualidade & Testes
+**Por que é importante:**
+- 🔒 **Segurança:** Protege endpoints críticos contra acesso não autorizado
+- 👥 **Multi-usuário:** Permite múltiplas equipes usarem a mesma instância
+- 🎭 **RBAC:** Roles (admin, analyst, viewer) controlam níveis de acesso
+- 📝 **Auditoria:** Rastreamento de quem fez o quê e quando
 
-- [ ] Aumentar cobertura de testes para 90%+
-- [ ] Testes de integração com banco real
-- [ ] Testes de carga (Locust, K6)
-- [ ] Testes de segurança (Bandit, Safety)
-- [ ] Documentação com Sphinx/MkDocs
+**Implementação:**
+- JWT tokens com refresh token
+- Middleware de autenticação
+- Password hashing (bcrypt)
+- Rate limiting por usuário
+- Logs de acesso
 
-### 📱 Mobile & APIs
+---
 
-- [ ] API GraphQL (alternativa ao REST)
-- [ ] WebSocket para alertas em tempo real
-- [ ] Mobile app (Flutter) para monitoramento
-- [ ] CLI tool (Typer) para gerenciar via terminal
+### 🔧 5. Otimização de Regex (100% Coverage)
+**Prioridade:** Média | **Impacto:** Qualidade & Confiabilidade
 
-### 🌍 Internacionalização
+Refatorar padrões regex para alcançar 100% de cobertura de testes.
 
-- [ ] Suporte a múltiplos idiomas (i18n)
-- [ ] Timezone handling (logs de diferentes fusos)
-- [ ] Documentação em inglês
+**Por que é importante:**
+- ✅ **Confiabilidade:** Reduz falsos negativos e positivos
+- 🎯 **Precisão:** Detecta variações complexas de padrões de ataque
+- 🧪 **Testabilidade:** Código mais robusto e manutenível
+- 📈 **Métricas:** Melhora credibilidade do projeto
 
-### 💡 Features Experimentais
+**Ajustes necessários:**
+- Padrões de sudo abuse mais abrangentes
+- Melhor extração de username em diversos formatos
+- Suporte a logs de diferentes distribuições Linux
 
-- [ ] Auto-remediation (bloquear IP automaticamente)
-- [ ] Honeypot integration (detectar scanners)
-- [ ] Behavioral analysis (perfil de usuário normal)
-- [ ] Zero-day detection (p(Local Development)
-- **Status:** Em desenvolvimento ativo - Fase 1: Fundação (Semana 1-2)
-- **Última atualização:** 16 Janeiro 2026  
-- **Próxima release:** v1.1 (Deploy + Networking - Semana 3)
-- **Roadmap:** Seguindo plano DevSecOps "Do Estágio à Especialização"
+---
 
-**📅 Timeline:**
-- ✅ Semana 1-2 (7-20 Jan): Projeto base, testes, documentação
-- 🔄 Semana 3 (21-27 Jan): Deploy em produção + Networking presencial
-- ⏳ Semana 4-5 (28 Jan - 9 Fev): CI/CD, otimizações, 2º projeto
-**🟢 Status do Projeto**
+### 📧 6. Sistema de Notificações
+**Prioridade:** Alta | **Impacto:** Resposta a Incidentes
 
-- **Versão Atual:** v1.0.0  
-- **Status:** Em desenvolvimento ativo  
-- **Última atualização:** 16 Janeiro 2026  
-- **Próxima release:** v1.1 (Autenticação JWT + Rate Limiting)
+Alertas automáticos em múltiplos canais para resposta rápida a ameaças.
 
-**Contribuições são bem-vindas!** 🤝 Abra issues ou PRs no GitHub.
+**Por que é importante:**
+- ⚡ **Resposta Rápida:** Equipe notificada em segundos sobre ataques críticos
+- 🔔 **Multi-canal:** Email, Slack, Discord, Telegram atendem diferentes workflows
+- 🎚️ **Threshold:** Evita fadiga de alertas com configurações inteligentes
+- 📱 **Mobile:** Notificações push para equipe remota
+
+**Integrações:**
+- SMTP (email corporativo)
+- Webhooks genéricos
+- Slack/Discord/Telegram bots
+- PagerDuty para escalação
+
+---
+
+### 🤖 7. Pipeline CI/CD (GitHub Actions)
+**Prioridade:** Alta | **Impacto:** DevOps & Qualidade
+
+Automação completa de testes, builds e deploys.
+
+**Por que é importante:**
+- 🚦 **Quality Gate:** Impede merge de código com bugs
+- ⚡ **Velocidade:** Deploy em produção em minutos, não horas
+- 📊 **Métricas:** Badges de status aumentam credibilidade no GitHub
+- 🔄 **Rollback:** Facilita reversão em caso de problemas
+
+**Pipeline completo:**
+- Testes automatizados em cada PR
+- Análise de código estático (Bandit, Pylint)
+- Build de imagem Docker
+- Deploy automático em staging/production
+- Notificações de status
+
+---
+
+### 📈 8. Observabilidade (Prometheus + Grafana)
+**Prioridade:** Média | **Impacto:** Performance & SRE
+
+Monitoramento e métricas para análise de performance e saúde da aplicação.
+
+**Por que é importante:**
+- 📊 **Visibilidade:** Métricas de performance em tempo real
+- 🐛 **Debugging:** Identifica gargalos e problemas antes dos usuários
+- 📈 **Capacidade:** Planejamento de escala baseado em dados reais
+- 🎯 **SLOs:** Define e monitora objetivos de nível de serviço
+
+**Métricas principais:**
+- Request rate e latência
+- Taxa de alertas por tipo
+- Uso de CPU/memória
+- Taxa de erro
+- Tempo de resposta do banco
+
+---
+
+### 🧠 9. Machine Learning para Detecção de Anomalias
+**Prioridade:** Baixa | **Impacto:** Inovação & Diferenciação
+
+Algoritmos de ML para detectar comportamentos anômalos que regex não captura.
+
+**Por que é importante:**
+- 🎯 **Precisão:** Detecta ataques zero-day e variações desconhecidas
+- 🧠 **Aprendizado:** Sistema evolui com novos padrões de ataque
+- 📊 **Score de Risco:** Priorização inteligente de alertas
+- 🔬 **Diferenciação:** Feature avançada rara em projetos open source
+
+**Modelos planejados:**
+- Isolation Forest (detecção de outliers)
+- LSTM para análise sequencial de logs
+- Clustering de IPs por comportamento
+- Integração com VirusTotal API
+
+---
+
+### 🌐 10. Suporte a Múltiplos Idiomas (i18n)
+**Prioridade:** Baixa | **Impacto:** Alcance Global
+
+Internacionalização para expandir uso da ferramenta globalmente.
+
+**Por que é importante:**
+- 🌍 **Alcance:** Atende comunidade internacional
+- 💼 **Profissional:** Demonstra maturidade do projeto
+- 📚 **Documentação:** README em inglês aumenta visibilidade
+- 🤝 **Contribuições:** Facilita colaboração open source global
+
+**Idiomas planejados:**
+- 🇬🇧 Inglês (prioridade)
+- 🇧🇷 Português (nativo)
+- 🇪🇸 Espanhol
+
+---
+
+📧 **Contato:** ivan.suiya@gmail.com  
 
 ## 📚 Aprendendo Mais
 
 Este projeto é perfeito para aprender:
 
-1. **FastAPI** - Como criar APIs REST modernas
-2. **SQLAlchemy** - ORM para trabalhar com bancos de dados
-3. **SQLite** - Banco de dados simples e eficiente
-4. **Regex** - Detecção de padrões em texto
-5. **Docker** - Containerização de aplicações
-6. **Pydantic** - Validação de dados
-7. **Pytest** - Testes automatizados
+### 🔧 **Tecnologias Core**
+1. **FastAPI** - Framework web assíncrono, documentação automática (Swagger/ReDoc), validação de dados
+2. **SQLAlchemy** - ORM para Python, migrations, relacionamentos entre tabelas
+3. **SQLite** - Banco de dados embutido, transações ACID, queries SQL
+4. **Pydantic** - Validação de schemas, type hints, serialização JSON
+5. **Docker** - Containerização, docker-compose, multi-stage builds, volumes
+6. **Pytest** - TDD (Test-Driven Development), fixtures, mocks, cobertura de código
 
-### Implementado até agora:
+### 🔐 **Segurança & DevSecOps**
+7. **Análise de Logs** - Parsing de logs Linux (auth.log, syslog), extração de informações críticas
+8. **Detecção de Ameaças** - Força bruta, usuários inválidos, privilege escalation
+9. **Regex Avançado** - Padrões complexos, grupos de captura, lookbehind/lookahead
+10. **Security Patterns** - OWASP Top 10, mitigação de ataques, boas práticas de segurança
 
+### 🏗️ **Arquitetura & Design**
+11. **REST API Design** - Verbos HTTP corretos, status codes, versionamento de API
+12. **Clean Architecture** - Separação de responsabilidades (models, schemas, services, controllers)
+13. **Dependency Injection** - Gerenciamento de sessões de banco, configurações
+14. **Error Handling** - Tratamento de exceções, responses consistentes
+
+### 🛠️ **DevOps & Ferramentas**
+15. **Git & GitHub** - Versionamento, branches, pull requests, documentação técnica
+16. **CI/CD Concepts** - Testes automatizados, deploy contínuo, pipelines
+17. **Environment Variables** - Configuração por ambiente (.env), secrets management
+18. **Logging & Debugging** - Logs estruturados, rastreamento de erros
+
+### 📊 **Dados & Processamento**
+19. **ETL Básico** - Extract (logs), Transform (regex), Load (database)
+20. **Análise de Dados** - Agregações, filtros, estatísticas, contadores
+21. **Timestamps & Timezones** - Manipulação de datas, UTC, parsing de formatos diversos
+
+### 🌐 **Conceitos Web & HTTP**
+22. **CORS** - Cross-Origin Resource Sharing, segurança em APIs públicas
+23. **HTTP Methods** - GET, POST, DELETE, semântica correta
+24. **JSON** - Serialização/deserialização, estruturas de dados
+25. **API Documentation** - Swagger UI, OpenAPI Specification
+
+### 🧪 **Qualidade de Software**
+26. **Test Coverage** - Métricas de qualidade, identificação de gaps
+27. **Code Organization** - Estrutura de projetos Python, imports, módulos
+28. **Documentation** - README profissional, badges, exemplos práticos
+
+---
+
+## 🎯 Fases de Desenvolvimento
+
+### 🟢 Fase 1 - Fundação (CONCLUÍDO)
 - [x] API REST com FastAPI
 - [x] Detecção de 3 tipos de ameaças (força bruta, usuário inválido, sudo abuse)
 - [x] Regex avançado para análise de logs
 - [x] Banco de dados SQLite com 2 tabelas
-- [x] Docker + docker-compose
-- [x🎯 Próximos Passos (Seguindo Roadmap DevSecOps):
+- [x] Endpoints completos (POST /analyze, GET /alerts)
+- [x] Docker + docker-compose funcionais
+- [x] Testes automatizados com pytest (84.4%)
+- [x] Documentação interativa (Swagger UI)
 
-**Semana 3 (21-27 Jan) - Deploy + Networking:**
-- [ ] Deploy em Railway/Render (URL pública)
-- [ ] Networking presencial no Parque Tecnológico SJC
-- [ ] Portfolio profissional com projeto deployado
-
-**Semana 4-5 (28 Jan - 9 Fev) - Otimização:**
-- [ ] GitHub Actions (CI/CD automático)
-- [ ] Badge "Tests Passing" no README
-- [ ] 2º projeto: CVE Scanner CLI
-
-**Fase 2 (Fev-Jun) - Consolidação:**
-- [ ] Certificação: CompTIA Security+ ou Google Cybersecurity
-- [ ] Projeto avançado: API de Hardening Automatizado
-- [ ] Contribuições open sourcev1.1):
-
-- [ ] Autenticação JWT
-- [ ] Rate limiting avançado
+### 🔵 Fase 2 - Deploy & Infraestrutura
+- [ ] Deploy em produção (Railway/Render/Vercel)
 - [ ] CI/CD com GitHub Actions
+- [ ] Pipeline de testes automatizado
+- [ ] URL pública para portfólio
+- [ ] Monitoramento básico de logs
+
+### 🟡 Fase 3 - Otimização & Qualidade
+- [ ] Melhorar regex (100% de cobertura de testes)
+- [ ] Relatórios automatizados em PDF/HTML
+- [ ] Sistema de notificações (Email, Slack, Discord)
+- [ ] Observabilidade com Prometheus + Grafana
+- [ ] Badges de qualidade no README
+
+### 🟠 Fase 4 - Interface & Experiência
 - [ ] Dashboard web com React
-- [ ] Deploy em produção
+- [ ] Gráficos interativos em tempo real
+- [ ] Mapa de ataques por geolocalização
+- [ ] Sistema de filtros avançados
+- [ ] Export de dados (CSV, JSON, PDF)
 
-**Veja o [Roadmap completo](#-roadmap--melhorias-futuras) para mais detalhes**
+### 🔴 Fase 5 - Segurança Avançada
+- [ ] Autenticação JWT com RBAC
+- [ ] Sistema de roles (admin, analyst, viewer)
+- [ ] Rate limiting por usuário
+- [ ] Logs de auditoria
+- [ ] Multi-tenancy
 
-- [ ] Autenticação JWT
-- [ ] Rate limiting avançado
-- [ ] CI/CD com GitHub Actions
-- [ ] Dashboard web com React
-- [ ] Deploy em produção
+### 🟣 Fase 6 - Inteligência Artificial
+- [ ] Machine Learning para anomalias
+- [ ] Score de risco por IP (0-100)
+- [ ] Blacklist automática de IPs suspeitos
+- [ ] Integração com VirusTotal API
+- [ ] Detecção de zero-day attacks
 
-**Veja o [Roadmap completo](#-roadmap--melhorias-futuras) para mais detalhes**
+---
 
 ## 🤝 Contribuindo
 
 Este é um projeto pessoal de portfólio, mas sugestões e feedback são bem-vindos!
-Abra uma issue no GitHub se tiver ideias de melhorias.
 
 ## 📝 Licença
 
